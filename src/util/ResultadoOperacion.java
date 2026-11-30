@@ -18,7 +18,7 @@ public class ResultadoOperacion<T> {
 	static public <T> ResultadoOperacion <T> ok(T dato) {
 		return new ResultadoOperacion<>(true,"",dato);
 	}
-	static public ResultadoOperacion<Void> error(String mensaje) {
+	static public <T> ResultadoOperacion<T> error(String mensaje) {
 		return new ResultadoOperacion<>(false,mensaje,null);
 	}
 	

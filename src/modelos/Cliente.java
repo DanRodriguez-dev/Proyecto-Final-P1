@@ -1,6 +1,10 @@
 package modelos;
 
 import java.time.LocalDate;
+import java.util.regex.Pattern;
+
+import util.ResultadoOperacion;
+import util.Validador;
 
 public class Cliente {
 	private final String cedula;
@@ -8,7 +12,7 @@ public class Cliente {
 	private String apellidos;
 	private String correo;
 	private String numeroTelefonico;
-	private String numeroLicenciaConducir;
+	private final String numeroLicenciaConducir;
 	private LocalDate vencimientoLicencia;
 	
 	public Cliente(String cedula, String nombres, String apellidos, String correo,String numeroTelefonico,
@@ -17,6 +21,7 @@ public class Cliente {
 		this.nombres = nombres;
 		this.apellidos = apellidos;
 		this.correo = correo;
+		this.numeroTelefonico = numeroTelefonico;
 		this.numeroLicenciaConducir = numeroLicenciaConducir;
 		this.vencimientoLicencia = vencimientoLicencia;
 	}
@@ -57,10 +62,6 @@ public class Cliente {
 		return numeroLicenciaConducir;
 	}
 
-	public void setNumeroLicenciaConducir(String numeroLicenciaConducir) {
-		this.numeroLicenciaConducir = numeroLicenciaConducir;
-	}
-
 	public LocalDate getVencimientoLicencia() {
 		return vencimientoLicencia;
 	}
@@ -75,4 +76,41 @@ public class Cliente {
 	public String getNombreCompleto() {
 		return getNombres() + " " + getApellidos();
 	}
+	
+	//Nota: No hay que validar nuevamente si la licencia de conducir es solo numerica o si tiene la cantidad de caracteres indicados ya que todo eso esta cubierto si son identicas
+	public static ResultadoOperacion<Void> evaluarDatosBase(String cedula, String nombres, String apellidos, String correo,String numeroTelefonico,
+			String numeroLicenciaConducir, LocalDate vencimientoLicencia){
+		ResultadoOperacion<Void> res;
+		if(!(res = Validador.longitudTextoEsValida(cedula, 11, "La cedula es obligatoria y debe tener 11 caracteres"))
+				.fueOperacionExitosa()) return res;
+		if(!(res = Validador.textoEsSoloNumerico(cedula, "La cedula solo debe contener numeros"))
+				.fueOperacionExitosa()) return res;
+		if(!(res = Validador.longitudTextoEsValida(nombres, 2, 60, "El nombre\s es obligatorio y debe estar entre 2 y 60 caracteres"))
+				.fueOperacionExitosa()) return res;
+		if(!(res = Validador.longitudTextoEsValida(apellidos, 2, 100, "Los apellidos son obligatorios y deben estar entre 2 y 100 caracteres"))
+				.fueOperacionExitosa()) return res;
+		
+		if(!(res = correoEsValido(correo)).fueOperacionExitosa()) return res;
+		
+		if(!(res = Validador.longitudTextoEsValida(numeroTelefonico, 10, "El numero telefonico es obligatorio y debe ser igual a 10 caracteres"))
+				.fueOperacionExitosa()) return res;
+		if(!(res = Validador.textoEsSoloNumerico(numeroTelefonico, "El numero telefonico solo debe contener numeros"))
+				.fueOperacionExitosa()) return res;
+		
+		if(!numeroLicenciaConducir.equals(cedula)) return ResultadoOperacion.error("La licencia de conducir y la cedula deben ser identicas");
+		if(vencimientoLicencia == null) return ResultadoOperacion.error("La fecha de vencimiento de la licencia es obligatoria");
+		
+		return ResultadoOperacion.ok();
+	}
+	
+	public static ResultadoOperacion<Void> correoEsValido(String correo){
+		String patronRegex =  "^(?=.{1,64}@)[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*@" 
+		        + "[^-][A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)*(\\.[A-Za-z]{2,})$";
+		if(correo == null || correo.length() == 0) return ResultadoOperacion.error("El correo es obligatorio");
+		if(!Pattern.matches(patronRegex,correo)) return ResultadoOperacion.error("Correo electronico invalido");
+		
+		return ResultadoOperacion.ok();
+		
+	}
+
 }

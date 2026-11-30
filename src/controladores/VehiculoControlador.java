@@ -2,11 +2,11 @@ package controladores;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 
 import dao.VehiculoDAO;
 import modelos.DatosBaseVehiculo;
 import modelos.EstadoVehiculoEnum;
-import modelos.FabricaVehiculo;
 import modelos.TipoVehiculoEnum;
 import modelos.TransmisionVehiculoEnum;
 import modelos.Vehiculo;
@@ -31,15 +31,17 @@ public class VehiculoControlador {
 			if(!(res = Vehiculo.evaluarAtributosBase(d)).fueOperacionExitosa()) return res;
 			if(!(res = tipoVehiculo.evaluarAtributoEspecifico(datoAdicional)).fueOperacionExitosa()) return res;
 			if(!(res = matriculaEsUnica(matricula)).fueOperacionExitosa()) return res;
+			Vehiculo nuevoVehiculo = tipoVehiculo.crear(d, datoAdicional);
 			
-		return null;
+		return vehiculoDAO.crear(nuevoVehiculo);
 	}
+	
 	/*Tipo de vehiculo y matricula no cambian una vez creados*/
 	public ResultadoOperacion<Void> actualizar(String matricula, String marca, String modelo, int anioLanzamiento, double kilometraje,
 			BigDecimal valoracionDeMercado, EstadoVehiculoEnum estadoVehiculo, TransmisionVehiculoEnum tipoTransmision,
 			TipoVehiculoEnum tipoVehiculo,Number atributoEspecifico){
 		
-		Vehiculo vehiculo = vehiculoDAO.obtener(matricula).getDatoGenerado();
+		Vehiculo vehiculo = vehiculoDAO.obtener(matricula);
 		if(vehiculo == null) return ResultadoOperacion.error("Vehiculo no encontrado");
 		
 		DatosBaseVehiculo d = new DatosBaseVehiculo(matricula, marca, modelo, anioLanzamiento, kilometraje, valoracionDeMercado,
@@ -48,17 +50,43 @@ public class VehiculoControlador {
 		ResultadoOperacion<Void> res;
 		if(!(res = Vehiculo.evaluarAtributosBase(d)).fueOperacionExitosa()) return res;
 		if(!(res = tipoVehiculo.evaluarAtributoEspecifico(atributoEspecifico)).fueOperacionExitosa()) return res;
+		if(!(res = validarCambioDeEstado(vehiculo.getEstado(),estadoVehiculo)).fueOperacionExitosa()) return res;
 		
-		boolean huboCambios = false;
 		if(!vehiculo.getMarca().equals(marca) || !vehiculo.getModelo().equals(modelo) || vehiculo.getAnioLanzamiento() != anioLanzamiento
 				|| vehiculo.getKilometraje() != kilometraje || vehiculo.getTipoTransmision() != tipoTransmision || 
-				vehiculo.getAtributoEspecifico() != atributoEspecifico) huboCambios = true;
-		
-		return null;
+				!vehiculo.getAtributoEspecifico().equals(atributoEspecifico)) {
+			Vehiculo propuestaVehiculo = tipoVehiculo.crear(d, atributoEspecifico);
+			return vehiculoDAO.actualizar(vehiculo, propuestaVehiculo);
+		}
+		/*Si no hubo cambios respecto al original no se retorna con error, simplemente se evita realizar la operacion en la base de
+		 * datos*/
+		return ResultadoOperacion.ok();
+	}
+	
+	public ResultadoOperacion<Void> eliminar(String matricula){
+		if(vehiculoDAO.eliminar(matricula) == null) return ResultadoOperacion.error("Matricula no existe");
+		return ResultadoOperacion.ok();
+	}
+	
+	public ResultadoOperacion<Vehiculo> obtener(String matricula){
+		Vehiculo vehiculo;
+		if((vehiculo = vehiculoDAO.obtener(matricula)) == null) return ResultadoOperacion.error("Vehiculo no encontrado");
+		return ResultadoOperacion.ok(vehiculo);
+	}
+	
+	public List<Vehiculo> obtenerTodos(){
+		return vehiculoDAO.obtenerTodos();
 	}
 	
 	public ResultadoOperacion<Void> matriculaEsUnica(String matricula){
-		if((vehiculoDAO.obtener(matricula) != null)) return ResultadoOperacion.error("Matricula existente");
+		if((vehiculoDAO.obtener(matricula) != null)) return ResultadoOperacion.error("Matricula ya existe");
+		return ResultadoOperacion.ok();
+	}
+	
+	public ResultadoOperacion<Void> validarCambioDeEstado(EstadoVehiculoEnum estadoVehiculoActual, EstadoVehiculoEnum estadoVehiculoActualizado){
+		if(estadoVehiculoActual != estadoVehiculoActualizado && estadoVehiculoActual == EstadoVehiculoEnum.ALQUILADO) {
+			return ResultadoOperacion.error("No se puede cambiar el estado del vehiculo al estar alquilado");
+		}
 		return ResultadoOperacion.ok();
 	}
 

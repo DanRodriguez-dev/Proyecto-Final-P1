@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import java.util.LinkedHashMap;
 
 import util.ResultadoOperacion;
+import util.Validador;
 
 public abstract class Vehiculo {
 	private final String matricula;
@@ -147,13 +148,13 @@ public abstract class Vehiculo {
 	  */
 	public static ResultadoOperacion<Void> evaluarAtributosBase(DatosBaseVehiculo d){
 		ResultadoOperacion<Void> res;
-		if(!(res = longitudTextoEsValida(d.matricula(),7,"La matricula es obligatoria y debe ser de 7 caracteres"))
+		if(!(res = Validador.longitudTextoEsValida(d.matricula(),7,"La matricula es obligatoria y debe ser de 7 caracteres"))
 				.fueOperacionExitosa()) return res;
 		
-		if(!(res = longitudTextoEsValida(d.marca(),3,50,"La marca es obligatoria y debe estar entre 3 y 50 caracteres"))
+		if(!(res = Validador.longitudTextoEsValida(d.marca(),3,50,"La marca es obligatoria y debe estar entre 3 y 50 caracteres"))
 				.fueOperacionExitosa()) return res;
 		
-		if(!(res = longitudTextoEsValida(d.modelo(),3,50,"El modelo es obligatorio y debe estar entre 3 y 50 caracteres"))
+		if(!(res = Validador.longitudTextoEsValida(d.modelo(),3,50,"El modelo es obligatorio y debe estar entre 3 y 50 caracteres"))
 				.fueOperacionExitosa()) return res;
 		
 		if(!(res = anioLanzamientoEsValido(d.anioLanzamiento())).fueOperacionExitosa()) return res;
@@ -167,22 +168,11 @@ public abstract class Vehiculo {
 		return ResultadoOperacion.ok();
 	}
 	
-	static private ResultadoOperacion<Void> longitudTextoEsValida(String texto, int longitudMinima,
-			int longitudMaxima, String mensajeError){
-		if(texto == null || texto.length() < longitudMinima || texto.length() > longitudMaxima) {
-			return ResultadoOperacion.error(mensajeError);
-		}
-		return ResultadoOperacion.ok();
-	}
-	
-	static private ResultadoOperacion<Void> longitudTextoEsValida(String texto, int longitudExactaRequerida, String mensajeError){
-		if(texto == null || texto.length() != longitudExactaRequerida) return ResultadoOperacion.error(mensajeError);
-		return ResultadoOperacion.ok();
-	}
+
 	
 	static private ResultadoOperacion<Void> anioLanzamientoEsValido(int anioLanzamiento){
 		int anioActual = LocalDate.now().getYear();
-		if(anioLanzamiento < 1900 || anioLanzamiento > anioActual + 1) {
+		if(anioLanzamiento < 1900 || anioLanzamiento > (anioActual + 1)) {
 			return ResultadoOperacion.error("El año de lanzamiento debe estar entre 1900 y " + anioActual + 1);
 		}
 		return ResultadoOperacion.ok();
@@ -201,7 +191,7 @@ public abstract class Vehiculo {
 	}
 	
 	static private ResultadoOperacion<Void> kilometrajeEsValido(double kilometraje){
-		if(kilometraje <= 0) return ResultadoOperacion.error("El kilometraje no puede ser negativo");
+		if(kilometraje < 0) return ResultadoOperacion.error("El kilometraje no puede ser negativo");
 		return ResultadoOperacion.ok();
 	}
 	
