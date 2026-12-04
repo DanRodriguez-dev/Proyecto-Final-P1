@@ -4,8 +4,11 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
+import dao.AlquilerDAO;
 import dao.VehiculoDAO;
+import modelos.Alquiler;
 import modelos.DatosBaseVehiculo;
+import modelos.EstadoAlquilerEnum;
 import modelos.EstadoVehiculoEnum;
 import modelos.TipoVehiculoEnum;
 import modelos.TransmisionVehiculoEnum;
@@ -14,8 +17,11 @@ import util.ResultadoOperacion;
 
 public class VehiculoControlador {
 	private final VehiculoDAO vehiculoDAO;
-	public VehiculoControlador(VehiculoDAO vehiculoDAO) {
+	private final AlquilerDAO alquilerDAO;
+	
+	public VehiculoControlador(VehiculoDAO vehiculoDAO, AlquilerDAO alquilerDAO) {
 		this.vehiculoDAO = vehiculoDAO;
+		this.alquilerDAO = alquilerDAO;
 	}
 	
 	public ResultadoOperacion<Void> crear(String matricula, String marca, String modelo, int anioLanzamiento, double kilometraje, 
@@ -43,6 +49,7 @@ public class VehiculoControlador {
 		
 		Vehiculo vehiculo = vehiculoDAO.obtener(matricula);
 		if(vehiculo == null) return ResultadoOperacion.error("Vehiculo no encontrado");
+		if(vehiculo.getTipoVehiculo() != tipoVehiculo) return ResultadoOperacion.error("El tipo de vehiculo no puede cambiar");
 		
 		DatosBaseVehiculo d = new DatosBaseVehiculo(matricula, marca, modelo, anioLanzamiento, kilometraje, valoracionDeMercado,
 				estadoVehiculo,tipoTransmision);
@@ -51,10 +58,12 @@ public class VehiculoControlador {
 		if(!(res = Vehiculo.evaluarAtributosBase(d)).fueOperacionExitosa()) return res;
 		if(!(res = tipoVehiculo.evaluarAtributoEspecifico(atributoEspecifico)).fueOperacionExitosa()) return res;
 		if(!(res = validarCambioDeEstado(vehiculo.getEstado(),estadoVehiculo)).fueOperacionExitosa()) return res;
+		if(!(res = kilometrajeEsValido(vehiculo.getKilometraje(),kilometraje)).fueOperacionExitosa()) return res;
 		
 		if(!vehiculo.getMarca().equals(marca) || !vehiculo.getModelo().equals(modelo) || vehiculo.getAnioLanzamiento() != anioLanzamiento
 				|| vehiculo.getKilometraje() != kilometraje || vehiculo.getTipoTransmision() != tipoTransmision || 
-				!vehiculo.getAtributoEspecifico().equals(atributoEspecifico)) {
+				vehiculo.getAtributoEspecifico().doubleValue() != atributoEspecifico.doubleValue()
+				|| vehiculo.getEstado() != estadoVehiculo || vehiculo.getValoracionDeMercado().compareTo(valoracionDeMercado) != 0) {
 			Vehiculo propuestaVehiculo = tipoVehiculo.crear(d, atributoEspecifico);
 			return vehiculoDAO.actualizar(vehiculo, propuestaVehiculo);
 		}
@@ -64,9 +73,13 @@ public class VehiculoControlador {
 	}
 	
 	public ResultadoOperacion<Void> eliminar(String matricula){
-		if(vehiculoDAO.eliminar(matricula) == null) return ResultadoOperacion.error("Matricula no existe");
-		return ResultadoOperacion.ok();
+		ResultadoOperacion<Vehiculo> res;
+		if(!(res = obtener(matricula)).fueOperacionExitosa()) return ResultadoOperacion.error(res.getMensajeOperacion());
+		if(vehiculoTieneAlquileres(matricula,false)) 
+			return ResultadoOperacion.error("No se puede eliminar un vehiculo con alquileres actuales y/o historicos"); 
+		return vehiculoDAO.eliminar(matricula);
 	}
+	
 	
 	public ResultadoOperacion<Vehiculo> obtener(String matricula){
 		Vehiculo vehiculo;
@@ -84,12 +97,34 @@ public class VehiculoControlador {
 	}
 	
 	public ResultadoOperacion<Void> validarCambioDeEstado(EstadoVehiculoEnum estadoVehiculoActual, EstadoVehiculoEnum estadoVehiculoActualizado){
+		if(estadoVehiculoActualizado == EstadoVehiculoEnum.ALQUILADO) 
+			return ResultadoOperacion.error("No se puede cambiar el estado a alquilado manualmente");
 		if(estadoVehiculoActual != estadoVehiculoActualizado && estadoVehiculoActual == EstadoVehiculoEnum.ALQUILADO) {
 			return ResultadoOperacion.error("No se puede cambiar el estado del vehiculo al estar alquilado");
 		}
 		return ResultadoOperacion.ok();
 	}
+	private ResultadoOperacion<Void> kilometrajeEsValido(double kilometrajeActual,double kilometrajeActualizado) { 
+		if(kilometrajeActualizado < kilometrajeActual) return ResultadoOperacion.error("El kilometraje no puede disminuir");
+		return ResultadoOperacion.ok();
+	}
 
-
+	public boolean vehiculoTieneAlquileres(String matricula, boolean soloActivos) {
+		if(!soloActivos) return vehiculoTieneAlquileres(matricula);
+		
+		List<Alquiler> listaAlquileres = alquilerDAO.obtenerTodos();
+		for(Alquiler alquiler: listaAlquileres) {
+			if(alquiler.getVehiculo().getMatricula().equals(matricula) 
+					&& alquiler.getEstadoAlquiler() == EstadoAlquilerEnum.ACTIVO) return true;
+		}
+		return false;
+	}
+	public boolean vehiculoTieneAlquileres(String matricula) {
+		List<Alquiler> listaAlquileres = alquilerDAO.obtenerTodos();
+		for(Alquiler alquiler: listaAlquileres) {
+			if(alquiler.getVehiculo().getMatricula().equals(matricula)) return true;
+		}
+		return false;
+	}
 
 }

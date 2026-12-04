@@ -1,6 +1,6 @@
 package util;
 
- public class Validador {
+ public final class Validador {
 	
 	 /*Esta clase no debe ser instanciada ya que todos sus metodos seran estaticos, por lo tanto, se coloca el constructor como private*/
 	 private Validador() {}

@@ -14,9 +14,10 @@ public class Cliente {
 	private String numeroTelefonico;
 	private final String numeroLicenciaConducir;
 	private LocalDate vencimientoLicencia;
+	private EstadoClienteEnum estadoCliente;
 	
 	public Cliente(String cedula, String nombres, String apellidos, String correo,String numeroTelefonico,
-			String numeroLicenciaConducir, LocalDate vencimientoLicencia) {
+			String numeroLicenciaConducir, LocalDate vencimientoLicencia, EstadoClienteEnum estadoCliente) {
 		this.cedula = cedula;
 		this.nombres = nombres;
 		this.apellidos = apellidos;
@@ -24,6 +25,7 @@ public class Cliente {
 		this.numeroTelefonico = numeroTelefonico;
 		this.numeroLicenciaConducir = numeroLicenciaConducir;
 		this.vencimientoLicencia = vencimientoLicencia;
+		this.estadoCliente = estadoCliente;
 	}
 	
 	public String getNombres() {
@@ -69,6 +71,12 @@ public class Cliente {
 	public void setVencimientoLicencia(LocalDate vencimientoLicencia) {
 		this.vencimientoLicencia = vencimientoLicencia;
 	}
+	public EstadoClienteEnum getEstadoCliente() {
+		return estadoCliente;
+	}
+	public void setEstadoCliente(EstadoClienteEnum estadoCliente) {
+		this.estadoCliente = estadoCliente;
+	}
 
 	public String getCedula() {
 		return cedula;
@@ -111,6 +119,14 @@ public class Cliente {
 		
 		return ResultadoOperacion.ok();
 		
+	}
+	
+	public void aplicarCambios(Cliente clienteActualizado) {
+		this.nombres = clienteActualizado.getNombres();
+		this.apellidos = clienteActualizado.getApellidos();
+		this.correo = clienteActualizado.getCorreo();
+		this.numeroTelefonico = clienteActualizado.getNumeroTelefonico();
+		this.vencimientoLicencia = clienteActualizado.getVencimientoLicencia();
 	}
 
 }

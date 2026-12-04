@@ -1,4 +1,5 @@
 
+
 IF DB_ID(N'AlquilerVehiculos') IS NULL
 	CREATE DATABASE AlquilerVehiculos;
 GO
@@ -6,7 +7,7 @@ GO
 USE AlquilerVehiculos;
 GO
 
-/* ---------- Solo si se quiere reiniciar todo (BORRA LOS DATOS) ----------
+/* ---------- -------------------------------------------------------- ----------
 DROP TABLE IF EXISTS alquileres;
 DROP TABLE IF EXISTS autos;
 DROP TABLE IF EXISTS motos;
@@ -23,7 +24,8 @@ CREATE TABLE clientes(
 	correo VARCHAR(254) NOT NULL,
 	numero_telefonico CHAR(10) NOT NULL,
 	numero_licencia CHAR(11) NOT NULL,
-	vencimiento_licencia DATE NOT NULL
+	vencimiento_licencia DATE NOT NULL,
+	estado varchar(8) NOT NULL
 );
 
 ALTER TABLE clientes ADD CONSTRAINT PK_clientes PRIMARY KEY(cedula);
@@ -43,6 +45,10 @@ CREATE TABLE vehiculos(
 	transmision VARCHAR(10) NOT NULL,
 	tipo VARCHAR(10) NOT NULL
 );
+
+SELECT v.matricula, v.marca, v.modelo, v.anio_lanzamiento, v.kilometraje, v.valoracion_mercado, v.estado, v.transmision
+		,v.tipo, a.cantidad_puertas FROM vehiculos as v LEFT JOIN autos AS a ON a.cantidad_puertas = v.matricula
+		ORDER BY v.matricula;
 
 ALTER TABLE vehiculos ADD CONSTRAINT PK_vehiculos PRIMARY KEY(matricula);
 ALTER TABLE vehiculos ADD CONSTRAINT UQ_vehiculos_matricula_tipo UNIQUE(matricula, tipo);
@@ -114,3 +120,24 @@ ALTER TABLE alquileres ADD CONSTRAINT DF_alquileres_penalidad DEFAULT 0 FOR mont
 ALTER TABLE alquileres ADD CONSTRAINT FK_alquileres_clientes FOREIGN KEY(cedula_cliente) REFERENCES clientes(cedula);
 ALTER TABLE alquileres ADD CONSTRAINT FK_alquileres_vehiculos FOREIGN KEY(matricula_vehiculo) REFERENCES vehiculos(matricula);
 GO
+
+delete from alquileres;
+delete from clientes;
+delete from vehiculos;
+
+
+INSERT INTO clientes (cedula, nombres, apellidos, correo, numero_telefonico, numero_licencia, vencimiento_licencia, estado) VALUES
+('00112345678', 'Ana',   'Pérez',   'ana.perez@correo.com',   '8095551234', '00112345678', '2030-01-01', 'ACTIVO'),
+('40298765432', 'Luis',  'Gómez',   'luis.gomez@correo.com',  '8295554321', '40298765432', '2030-01-01', 'ACTIVO'),
+('00455566677', 'Pedro', 'Sánchez', 'pedro.sanchez@correo.com', '8095550000', '00455566677', '2030-01-01', 'INACTIVO');
+
+INSERT INTO vehiculos (matricula, marca, modelo, anio_lanzamiento, kilometraje, valoracion_mercado, estado, transmision, tipo) VALUES
+('A123456', 'Toyota', 'Corolla', 2021, 35000.5, 1500000.00, 'DISPONIBLE', 'AUTOMATICA', 'AUTO'),
+('M654321', 'Honda',  'CB190R',  2022, 12000.0,  180000.00, 'DISPONIBLE', 'MANUAL',     'MOTO'),
+('C111111', 'Ford',   'Ranger',  2020, 60000.0, 2200000.00, 'FUERA_DE_SERVICIO', 'MANUAL', 'CAMIONETA');
+
+INSERT INTO autos (matricula, tipo, cantidad_puertas) VALUES ('A123456', 'AUTO', 4);
+INSERT INTO motos (matricula, tipo, cilindrada) VALUES ('M654321', 'MOTO', 190);
+INSERT INTO camionetas (matricula, tipo, capacidad_carga) VALUES ('C111111', 'CAMIONETA', 1200.5);
+
+select * from clientes;

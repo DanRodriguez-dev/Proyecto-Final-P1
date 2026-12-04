@@ -19,18 +19,6 @@ public abstract class Vehiculo {
 	private static final BigDecimal PORCENTAJE_SEGURO = new BigDecimal("0.0003");
 	
 	
-	/*public Vehiculo(String matricula, String marca, String modelo, int anioLanzamiento, double kilometraje, BigDecimal valoracionDeMercado,
-		EstadoVehiculoEnum estado, TransmisionVehiculoEnum tipoTransmision) {
-		this.matricula = matricula;
-		this.marca = marca;
-		this.modelo = modelo;
-		this.anioLanzamiento = anioLanzamiento;
-		this.kilometraje = kilometraje;
-		this.valoracionDeMercado = valoracionDeMercado;
-		this.estado = estado;
-		this.tipoTransmision = tipoTransmision;
-	}*/
-	
 	public Vehiculo(DatosBaseVehiculo d) {
 		this.matricula = d.matricula();
 		this.marca = d.marca();
@@ -173,7 +161,7 @@ public abstract class Vehiculo {
 	static private ResultadoOperacion<Void> anioLanzamientoEsValido(int anioLanzamiento){
 		int anioActual = LocalDate.now().getYear();
 		if(anioLanzamiento < 1900 || anioLanzamiento > (anioActual + 1)) {
-			return ResultadoOperacion.error("El año de lanzamiento debe estar entre 1900 y " + anioActual + 1);
+			return ResultadoOperacion.error("El año de lanzamiento debe estar entre 1900 y " + (anioActual + 1));
 		}
 		return ResultadoOperacion.ok();
 	}
@@ -201,5 +189,17 @@ public abstract class Vehiculo {
 	 * (hay que agregarlas como una libreria), asi que reutilizamos la clase ResultadoOperacion para este proposito.
 	 * */
 	
+	public void aplicarCambios(Vehiculo vehiculoActualizado) {
+		this.marca = vehiculoActualizado.getMarca();
+		this.modelo = vehiculoActualizado.getModelo();
+		this.anioLanzamiento = vehiculoActualizado.getAnioLanzamiento();
+		this.kilometraje = vehiculoActualizado.getKilometraje();
+		this.valoracionDeMercado = vehiculoActualizado.getValoracionDeMercado();
+		this.estado = vehiculoActualizado.getEstado();
+		this.tipoTransmision = vehiculoActualizado.getTipoTransmision();
+		setAtributoEspecifico(vehiculoActualizado.getAtributoEspecifico());
+		}
+
+
 	
 }
