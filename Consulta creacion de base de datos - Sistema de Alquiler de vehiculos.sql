@@ -121,10 +121,6 @@ ALTER TABLE alquileres ADD CONSTRAINT FK_alquileres_clientes FOREIGN KEY(cedula_
 ALTER TABLE alquileres ADD CONSTRAINT FK_alquileres_vehiculos FOREIGN KEY(matricula_vehiculo) REFERENCES vehiculos(matricula);
 GO
 
-delete from alquileres;
-delete from clientes;
-delete from vehiculos;
-
 
 INSERT INTO clientes (cedula, nombres, apellidos, correo, numero_telefonico, numero_licencia, vencimiento_licencia, estado) VALUES
 ('00112345678', 'Ana',   'Pérez',   'ana.perez@correo.com',   '8095551234', '00112345678', '2030-01-01', 'ACTIVO'),
