@@ -42,9 +42,9 @@ class VehiculosPanel extends PanelBase {
 	private final JComboBox<String> cmbTipo = combo(opciones("Tipo", TipoVehiculoEnum.values()));
 	private final JComboBox<String> cmbEstado = combo(opciones("Estado", EstadoVehiculoEnum.values()));
 	private final JCheckBox chkInactivos = casilla("Ver fuera de servicio");
-	private final JButton btnNuevo = boton("Nuevo vehículo");
+	private final JButton btnNuevo = botonPrimario("Nuevo vehículo");
 	private final JButton btnEditar = boton("Editar");
-	private final JButton btnEliminar = boton("Eliminar");
+	private final JButton btnEliminar = botonPeligro("Eliminar");
 
 	private final JTable tabla = crearTabla("Matrícula", "Tipo", "Marca", "Modelo", "Año", "Kilometraje", "Transmisión",
 			"Valoración", "Atributo", "Estado");
@@ -196,7 +196,7 @@ class VehiculosPanel extends PanelBase {
 		private final JTextField txtAtributo = new JTextField();
 		private final JComboBox<String> cmbEstado = new JComboBox<String>(nombres(EstadoVehiculoEnum.values()));
 		private final JLabel lblAtributo;
-		private final JButton btnGuardar = new JButton();
+		private final JButton btnGuardar = estiloPrimario(new JButton());
 		private final JButton btnCancelar = new JButton("Cancelar");
 
 		VehiculoDialog(VehiculosPanel panel, Vehiculo vehiculo) {

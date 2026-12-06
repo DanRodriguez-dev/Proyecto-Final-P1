@@ -77,7 +77,7 @@ public class AlquilerDAO implements Creador<Alquiler>,Lector<Alquiler,Integer>, 
 			ps.setString(2, alquiler.getVehiculo().getMatricula());
 			ps.setDate(3, Date.valueOf(alquiler.getFechaInicioAlquiler()));
 			ps.setDate(4, Date.valueOf(alquiler.getFechaDevolucionPrevista()));
-			if(alquiler.getFechaDevolucion() == null) ps.setNull(5, Types.DATE); // un alquiler nuevo aun no tiene devolucion
+			if(alquiler.getFechaDevolucion() == null) ps.setNull(5, Types.DATE);
 			else ps.setDate(5, Date.valueOf(alquiler.getFechaDevolucion()));
 			ps.setString(6, alquiler.getEstadoAlquiler().toString());
 			ps.setBigDecimal(7, alquiler.getValoracionDeMercadoAplicado());
@@ -125,10 +125,9 @@ public class AlquilerDAO implements Creador<Alquiler>,Lector<Alquiler,Integer>, 
 		return Collections.unmodifiableList(new ArrayList<Alquiler>(hashAlquiler.values()));
 	}
 
-	/*Cierra un alquiler ACTIVO: guarda fecha de devolucion, penalidad y total, y deja el vehiculo DISPONIBLE (una transaccion).
-	 * Los montos se calculan con obtenerDesglose(fecha) ANTES de tocar el objeto: si la BD falla, el Alquiler no cambia*/
-	public ResultadoOperacion<Void> finalizar(Alquiler alquiler, LocalDate fechaDevolucion) {
-		if(alquiler == null || hashAlquiler.get(alquiler.getIdAlquiler()) != alquiler) return ResultadoOperacion.error("El alquiler no existe");
+	public ResultadoOperacion<Void> finalizar(int idAlquiler, LocalDate fechaDevolucion) {
+		Alquiler alquiler = hashAlquiler.get(idAlquiler);
+		if(alquiler == null) return ResultadoOperacion.error("El alquiler no existe");
 		if(alquiler.getEstadoAlquiler() != EstadoAlquilerEnum.ACTIVO) return ResultadoOperacion.error("El alquiler ya fue finalizado");
 		LinkedHashMap<String,BigDecimal> desglose = alquiler.obtenerDesglose(fechaDevolucion);
 		String query = "UPDATE alquileres SET fecha_devolucion = ?, estado = ?, monto_penalidad = ?, total = ? "
@@ -166,8 +165,6 @@ public class AlquilerDAO implements Creador<Alquiler>,Lector<Alquiler,Integer>, 
 		}
 	}
 
-	/*Elimina el alquiler por completo. El vehiculo solo se libera si el alquiler estaba ACTIVO (y el vehiculo seguia ALQUILADO):
-	 * borrar un alquiler viejo no debe liberar un vehiculo que tiene otro alquiler en curso*/
 	@Override
 	public ResultadoOperacion<Void> eliminar(Integer idAlquiler) {
 		Alquiler alquiler = obtener(idAlquiler);

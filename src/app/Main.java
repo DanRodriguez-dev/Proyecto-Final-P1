@@ -14,7 +14,6 @@ import dao.ClienteDAO;
 import dao.Conexion;
 import dao.VehiculoDAO;
 import vistas.VentanaPrincipal;
-//import com.formdev.flatlaf.*;
 import com.formdev.flatlaf.intellijthemes.FlatArcIJTheme;
 
 public class Main {
@@ -22,8 +21,6 @@ public class Main {
 	public static void main(String[] args) {
 		 boolean modoClaroActivado = true;
 		try {
-			FlatArcIJTheme.setup();
-			//FlatArcDarkIJTheme.setup();
 			UIManager.put("Button.arc", 25);
 			
 			

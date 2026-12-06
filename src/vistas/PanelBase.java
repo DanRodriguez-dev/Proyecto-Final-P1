@@ -118,6 +118,26 @@ abstract class PanelBase extends JPanel implements ActionListener, DocumentListe
 		return b;
 	}
 
+	protected JButton botonPrimario(String texto) {
+		return estiloPrimario(boton(texto));
+	}
+
+	protected JButton botonPeligro(String texto) {
+		return estiloPeligro(boton(texto));
+	}
+
+	protected static JButton estiloPrimario(JButton b) {
+		b.setBackground(new Color(0x2675BF));
+		b.setForeground(Color.WHITE);
+		return b;
+	}
+
+	protected static JButton estiloPeligro(JButton b) {
+		b.setForeground(new Color(0xE53935));
+		b.putClientProperty("JComponent.outline", "error");
+		return b;
+	}
+
 	protected JTextField campoBusqueda(String placeholder) {
 		JTextField campo = new JTextField(16);
 		campo.putClientProperty("JTextField.placeholderText", placeholder);

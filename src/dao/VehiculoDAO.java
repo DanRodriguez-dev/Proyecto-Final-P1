@@ -17,8 +17,7 @@ import modelos.TransmisionVehiculoEnum;
 import modelos.Vehiculo;
 import util.ResultadoOperacion;
 
-public class VehiculoDAO implements Creador<Vehiculo>,Lector<Vehiculo,String>,Modificador<Vehiculo>,Eliminador<String>,
-Habilitador<String>{
+public class VehiculoDAO implements Creador<Vehiculo>,Lector<Vehiculo,String>,Modificador<Vehiculo>,Eliminador<String>{
 	private final Connection conexion;
 	private final LinkedHashMap<String,Vehiculo> hashVehiculos = new LinkedHashMap<>();
 	
@@ -139,39 +138,6 @@ Habilitador<String>{
 		}
 	}
 	
-	/*Habilitar = sacar el vehiculo de FUERA_DE_SERVICIO (queda DISPONIBLE). Deshabilitar = ponerlo FUERA_DE_SERVICIO.
-	 * Tambien se puede hacer con actualizar(); estas dos funciones son un atajo que solo cambia el estado*/
-	@Override
-	public ResultadoOperacion<Void> habilitar(String matricula) {
-		Vehiculo vehiculo = hashVehiculos.get(matricula);
-		if(vehiculo == null) return ResultadoOperacion.error("El vehiculo no existe");
-		if(vehiculo.getEstado() != EstadoVehiculoEnum.FUERA_DE_SERVICIO) return ResultadoOperacion.error("El vehiculo no esta fuera de servicio");
-		return cambiarEstado(vehiculo, EstadoVehiculoEnum.DISPONIBLE);
-	}
-
-	@Override
-	public ResultadoOperacion<Void> deshabilitar(String matricula) {
-		Vehiculo vehiculo = hashVehiculos.get(matricula);
-		if(vehiculo == null) return ResultadoOperacion.error("El vehiculo no existe");
-		if(vehiculo.getEstado() == EstadoVehiculoEnum.ALQUILADO) return ResultadoOperacion.error("No se puede deshabilitar un vehiculo alquilado");
-		if(vehiculo.getEstado() == EstadoVehiculoEnum.FUERA_DE_SERVICIO) return ResultadoOperacion.error("El vehiculo ya esta fuera de servicio");
-		return cambiarEstado(vehiculo, EstadoVehiculoEnum.FUERA_DE_SERVICIO);
-	}
-
-	private ResultadoOperacion<Void> cambiarEstado(Vehiculo vehiculo, EstadoVehiculoEnum nuevoEstado) {
-		String query = "UPDATE vehiculos SET estado = ? WHERE matricula = ?";
-		try(PreparedStatement ps = conexion.prepareStatement(query)){
-			ps.setString(1, nuevoEstado.toString());
-			ps.setString(2, vehiculo.getMatricula());
-			if(ps.executeUpdate() == 0) return ResultadoOperacion.error("El vehiculo no existe");
-		} catch (SQLException e) {
-			System.out.println(e.getMessage());
-			return ResultadoOperacion.error("Error al cambiar el estado del vehiculo");
-		}
-		vehiculo.setEstado(nuevoEstado); // BD primero, memoria despues
-		return ResultadoOperacion.ok();
-	}
-
 	@Override
 	public Vehiculo obtener(String matricula) {
 		Vehiculo vehiculo = hashVehiculos.get(matricula);

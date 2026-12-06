@@ -42,14 +42,15 @@ public class AlquilerControlador {
 		return alquilerDAO.eliminar(idAlquiler);
 	}
 	
-	public ResultadoOperacion<Void> finalizar(Alquiler alquiler, LocalDate fechaDevolucionReal){
+	public ResultadoOperacion<Void> finalizar(int idAlquiler, LocalDate fechaDevolucionReal){
+		Alquiler alquiler = alquilerDAO.obtener(idAlquiler);
 		if(alquiler == null || alquiler.getEstadoAlquiler() != EstadoAlquilerEnum.ACTIVO) 
 			return ResultadoOperacion.error("El alquiler no existe o no esta activo");
 		if(fechaDevolucionReal == null) return ResultadoOperacion.error("La fecha de devolucion es obligatoria");
 		if(fechaDevolucionReal.isBefore(alquiler.getFechaInicioAlquiler())) 
 			return ResultadoOperacion.error("La fecha de devolucion no puede ser anterior a la fecha de inicio de alquiler");
 		
-		return alquilerDAO.finalizar(alquiler, fechaDevolucionReal);
+		return alquilerDAO.finalizar(idAlquiler, fechaDevolucionReal);
 	}
 	
 	ResultadoOperacion<Void> clienteEsValido(Cliente cliente, LocalDate fechaInicioAlquiler,LocalDate fechaDevolucionPrevista){

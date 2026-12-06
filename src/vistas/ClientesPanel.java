@@ -35,10 +35,10 @@ class ClientesPanel extends PanelBase {
 
 	private final JTextField txtBuscar = campoBusqueda("Buscar cliente…");
 	private final JCheckBox chkInactivos = casilla("Ver inactivos");
-	private final JButton btnNuevo = boton("Nuevo cliente");
+	private final JButton btnNuevo = botonPrimario("Nuevo cliente");
 	private final JButton btnEditar = boton("Editar");
 	private final JButton btnEstado = boton("Deshabilitar");
-	private final JButton btnEliminar = boton("Eliminar");
+	private final JButton btnEliminar = botonPeligro("Eliminar");
 
 	private final JTable tabla = crearTabla("Cédula", "Nombres", "Apellidos", "Correo", "Teléfono", "Licencia", "Vence", "Estado");
 
@@ -184,7 +184,7 @@ class ClientesPanel extends PanelBase {
 		private final JTextField txtTelefono = new JTextField();
 		private final JTextField txtLicencia = new JTextField();
 		private final CampoFecha txtVencimiento = new CampoFecha();
-		private final JButton btnGuardar = new JButton();
+		private final JButton btnGuardar = estiloPrimario(new JButton());
 		private final JButton btnCancelar = new JButton("Cancelar");
 
 		ClienteDialog(ClientesPanel panel, Cliente cliente) {

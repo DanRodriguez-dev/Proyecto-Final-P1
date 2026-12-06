@@ -4,6 +4,8 @@ import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Color;
 import java.awt.Dimension;
+import java.awt.GridLayout;
+import java.awt.Insets;
 import java.awt.Window;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -11,8 +13,6 @@ import java.util.HashMap;
 import java.util.Map;
 
 import javax.swing.BorderFactory;
-import javax.swing.Box;
-import javax.swing.BoxLayout;
 import javax.swing.ButtonGroup;
 import javax.swing.JCheckBox;
 import javax.swing.JFrame;
@@ -72,8 +72,15 @@ public class VentanaPrincipal extends JFrame implements ActionListener {
 	}
 
 	public static void aplicarTema(boolean oscuro) {
-		UIManager.put("ToggleButton.toolbar.selectedBackground", oscuro ? new Color(0x2679DB) : new Color(0x2675BF));
-		UIManager.put("ToggleButton.toolbar.selectedForeground", Color.WHITE);
+		UIManager.put("OptionPane.yesButtonText", "Sí");
+		UIManager.put("OptionPane.noButtonText", "No");
+		UIManager.put("OptionPane.okButtonText", "Aceptar");
+		UIManager.put("OptionPane.cancelButtonText", "Cancelar");
+		UIManager.put("Button.arc", 8);
+		UIManager.put("ToggleButton.arc", 8);
+		UIManager.put("Button.margin", new Insets(7, 18, 7, 18));
+		UIManager.put("ToggleButton.toolbar.selectedBackground", oscuro ? new Color(0x1E61B0) : new Color(0xE3EEFA));
+		UIManager.put("ToggleButton.toolbar.selectedForeground", oscuro ? Color.WHITE : new Color(0x1B5FA3));
 		if (oscuro) {
 			FlatArcDarkIJTheme.setup();
 		} else {
@@ -87,20 +94,19 @@ public class VentanaPrincipal extends JFrame implements ActionListener {
 
 	private JPanel crearMenu() {
 		JPanel menu = new JPanel();
-		menu.setLayout(new BoxLayout(menu, BoxLayout.Y_AXIS));
+		menu.setLayout(new BorderLayout());
 		menu.setBorder(BorderFactory.createEmptyBorder(16, 12, 16, 12));
 		menu.setPreferredSize(new Dimension(190, 0));
 
+		JPanel botones = new JPanel(new GridLayout(0, 1, 0, 6));
 		ButtonGroup grupo = new ButtonGroup();
-		menu.add(crearBotonMenu(VEHICULOS, grupo, true));
-		menu.add(Box.createVerticalStrut(6));
-		menu.add(crearBotonMenu(CLIENTES, grupo, false));
-		menu.add(Box.createVerticalStrut(6));
-		menu.add(crearBotonMenu(ALQUILERES, grupo, false));
-		menu.add(Box.createVerticalGlue());
+		botones.add(crearBotonMenu(VEHICULOS, grupo, true));
+		botones.add(crearBotonMenu(CLIENTES, grupo, false));
+		botones.add(crearBotonMenu(ALQUILERES, grupo, false));
+		menu.add(botones, BorderLayout.NORTH);
 
 		chkOscuro.addActionListener(this);
-		menu.add(chkOscuro);
+		menu.add(chkOscuro, BorderLayout.SOUTH);
 		return menu;
 	}
 
@@ -108,7 +114,7 @@ public class VentanaPrincipal extends JFrame implements ActionListener {
 		JToggleButton boton = new JToggleButton(texto, seleccionado);
 		boton.putClientProperty("JButton.buttonType", "toolBarButton");
 		boton.setHorizontalAlignment(JToggleButton.LEFT);
-		boton.setMaximumSize(new Dimension(Integer.MAX_VALUE, 38));
+		boton.setPreferredSize(new Dimension(0, 44));
 		boton.setFocusable(false);
 		boton.addActionListener(this);
 		grupo.add(boton);

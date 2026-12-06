@@ -48,15 +48,15 @@ class AlquileresPanel extends PanelBase {
 	private final CampoFecha txtInicio = new CampoFecha();
 	private final CampoFecha txtPrevista = new CampoFecha();
 	private final JButton btnCalcular = boton("Calcular desglose");
-	private final JButton btnRegistrar = boton("Registrar alquiler");
+	private final JButton btnRegistrar = botonPrimario("Registrar alquiler");
 	private final JTextArea areaDesglose = new JTextArea(9, 28);
 
 	private final JTable tablaActivos = crearTabla("ID", "Cliente", "Vehículo", "Inicio", "Devolución prevista", "Estado");
-	private final JButton btnDevolver = boton("Registrar devolución");
+	private final JButton btnDevolver = botonPrimario("Registrar devolución");
 
 	private final JTable tablaHistorial = crearTabla("ID", "Cliente", "Vehículo", "Inicio", "Devolución prevista", "Devuelto", "Total", "Estado");
 	private final JComboBox<String> cmbEstado = combo("Estado: todos", "Estado: Activo", "Estado: Finalizado");
-	private final JButton btnEliminar = boton("Eliminar");
+	private final JButton btnEliminar = botonPeligro("Eliminar");
 	private final JTextArea areaDetalle = new JTextArea(3, 40);
 
 	AlquileresPanel(AlquilerControlador alquilerControlador, ClienteControlador clienteControlador, VehiculoControlador vehiculoControlador) {
@@ -288,7 +288,7 @@ class AlquileresPanel extends PanelBase {
 		LocalDate fecha = txtDevolucion.getFecha();
 		if (fecha == null) {
 			mostrarError(this, "La fecha de devolución debe ser válida (dd/MM/aaaa).");
-		} else if (mostrarResultado(this, finalizarAlquiler(alquiler, fecha))) {
+		} else if (mostrarResultado(this, finalizarAlquiler(alquiler.getIdAlquiler(), fecha))) {
 			recargar();
 		}
 	}
@@ -318,8 +318,8 @@ class AlquileresPanel extends PanelBase {
 		return alquilerControlador.crear(cliente, vehiculo, inicio, prevista);
 	}
 
-	private ResultadoOperacion<Void> finalizarAlquiler(Alquiler alquiler, LocalDate fechaDevolucionReal) {
-		return alquilerControlador.finalizar(alquiler, fechaDevolucionReal);
+	private ResultadoOperacion<Void> finalizarAlquiler(int idAlquiler, LocalDate fechaDevolucionReal) {
+		return alquilerControlador.finalizar(idAlquiler, fechaDevolucionReal);
 	}
 
 	private ResultadoOperacion<Void> eliminarAlquiler(int idAlquiler) {
