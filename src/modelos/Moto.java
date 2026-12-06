@@ -1,17 +1,13 @@
 package modelos;
 
 import java.math.BigDecimal;
+import java.util.LinkedHashMap;
 
 import util.ResultadoOperacion;
 
 public class Moto extends Vehiculo{
 	private int cilindrada; //en cc
 	private static final BigDecimal PORCENTAJE_DIARIO = new BigDecimal("0.0020");
-	/*public Moto(String matricula, String marca, String modelo, int anioLanzamiento, double kilometraje,
-			BigDecimal valoracionDeMercado, EstadoVehiculoEnum estado, TransmisionVehiculoEnum tipoTransmision,int cilindraje) {
-		super(matricula, marca, modelo, anioLanzamiento, kilometraje, valoracionDeMercado, estado, tipoTransmision);
-		this.cilindraje = cilindraje;
-	}*/
 	public Moto(DatosBaseVehiculo d,Number cilindrada) {
 		super(d);
 		this.cilindrada = cilindrada.intValue();
@@ -25,6 +21,13 @@ public class Moto extends Vehiculo{
 	@Override
 	public TipoVehiculoEnum getTipoVehiculo() {
 		return TipoVehiculoEnum.MOTO;
+	}
+	
+	@Override
+	public LinkedHashMap<String,String> obtenerDetalleVehiculo(){
+		LinkedHashMap<String,String> detalleVehiculo = super.obtenerDetalleVehiculo();
+		detalleVehiculo.put("Cilindrada", String.valueOf(cilindrada));
+		return detalleVehiculo;
 	}
 	
 	public static ResultadoOperacion<Void> evaluarCilindrada(Number cilindrada){

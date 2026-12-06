@@ -1,16 +1,13 @@
 package modelos;
 
 import java.math.BigDecimal;
+import java.util.LinkedHashMap;
 
 import util.ResultadoOperacion;
 
 public class Camioneta extends Vehiculo{
 	private static final BigDecimal PORCENTAJE_DIARIO = new BigDecimal("0.0025");
 	private double capacidadCarga;
-	/*public Camioneta(String matricula, String marca, String modelo, int anioLanzamiento, double kilometraje,
-			BigDecimal valoracionDeMercado, EstadoVehiculoEnum estado, TransmisionVehiculoEnum tipoTransmision) {
-		super(matricula, marca, modelo, anioLanzamiento, kilometraje, valoracionDeMercado, estado, tipoTransmision);
-	}*/
 	public Camioneta(DatosBaseVehiculo d,Number capacidadCarga) {
 		super(d);
 		this.capacidadCarga = capacidadCarga.doubleValue();
@@ -26,6 +23,12 @@ public class Camioneta extends Vehiculo{
 		return TipoVehiculoEnum.CAMIONETA;
 	}
 
+	@Override
+	public LinkedHashMap<String,String> obtenerDetalleVehiculo(){
+		LinkedHashMap<String,String> detalleVehiculo = super.obtenerDetalleVehiculo();
+		detalleVehiculo.put("Capacidad de carga", String.valueOf(capacidadCarga));
+		return detalleVehiculo;
+	}
 	
 	public static ResultadoOperacion<Void> evaluarCapacidadCarga(Number capacidadCarga){
 		if(capacidadCarga.doubleValue() <= 0) return ResultadoOperacion.error("La capacidad de carga debe ser mayor a 0");
